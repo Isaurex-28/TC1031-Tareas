@@ -122,7 +122,7 @@ std::string List<T>::toString() const {
 
 template <class T>
 void List<T>::addFirst(T val)  {
-	Link<T> *n = new Link(val);
+	Link<T> *n = new Link<T>(val);
 	n->next = head;
 	head = n;
 	size++;
@@ -136,13 +136,14 @@ template <class T>
 void List<T>::insertion(T val)  {
 Link<T> *newLink, *p;
 
-	newLink = new Link<T>(val);
-	if (newLink == 0) {
+	if (empty()) {
+		addFirst(val);
 		return;
 	}
 
-	if (empty()) {
-		addFirst(val);
+	newLink = new Link<T>(val);
+	
+	if (newLink == 0) {
 		return;
 	}
    
