@@ -1,3 +1,5 @@
+
+
 #ifndef LINKEDLIST_H_
 #define LINKEDLIST_H_
 
@@ -188,11 +190,11 @@ T List<T>::deleteAt(int index) {
 	}
 
 	Link<T> *p = head;
-	T valor;
+	T val;
 
 	if (index == 0) {
 		head = p->next;
-		valor = p->value;
+		val = p->value;
 		delete p;
 	} 
 	else {
@@ -201,11 +203,11 @@ T List<T>::deleteAt(int index) {
 		}
 		Link<T> *borrar = p->next;
 		p->next = borrar->next;
-		valor = borrar->value;
+		val = borrar->value;
 		delete borrar;
 	}
 	size--;
-	return valor;
+	return val;
 }
 
 
