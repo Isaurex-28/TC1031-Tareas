@@ -1,213 +1,153 @@
-#ifndef LINKEDLIST_H_
-#define LINKEDLIST_H_
+#ifndef SORTS_H
+#define SORTS_H
 
-#include <string>
-#include <sstream>
-
-
-template <class T> class List;
+#include <vector>
 
 template <class T>
-class Link {
-private:
-	Link(T);
-	Link(T, Link<T>*);
-	Link(const Link<T>&);
+    class Sorts{
+        private:
+            void swap(std::vector<T>&, int, int);
+            void copyArray(std::vector<T>&, std::vector<T>&, int, int);
+            void mergeArray(std::vector<T>&, std::vector<T>&, int, int, int);
+            void mergeSplit(std::vector<T>&, std::vector<T>&, int, int);
 
-	T	    value;
-	Link<T> *next;
-
-	friend class List<T>;
-};
+        public:
+            void ordenaSeleccion(std::vector<T>&);
+            void ordenaBurbuja(std::vector<T>&);
+            void ordenaMerge(std::vector<T>&);
+            int busqSecuencial(std::vector<T>&, int);
+            int busqBinaria(std::vector<T>&,int);
+            
+    };
 
 template <class T>
-Link<T>::Link(T val) {
-	value = val;
-	next = NULL;
+void Sorts<T>::swap(std::vector<T> &v, int i, int j) {
+	T aux = v[i];
+	v[i] = v[j];
+	v[j] = aux;
 }
 
 template <class T>
-Link<T>::Link(T val, Link* nxt) {
-	value = val;
-	next = nxt;
-}
-
-template <class T>
-Link<T>::Link(const Link<T> &source) {
-	value = source.value;
-	next = source.next;
-}
-
-template <class T>
-class List {
-public:
-	List();
-	List(const List<T>&);
-	~List();
-
-	bool empty() const;
-	int  length() const;
-	void addFirst(T) ;
-	std::string toString() const;
-
-
-
-	void insertion(T);
-	int  search(T) const;
-	void update(int, T);
-	T    deleteAt(int);
-
-
-private:
-	void clear();
-
-	Link<T> *head;
-	int 	size;
-};
-
-template <class T>
-List<T>::List(){
-	head = NULL;
-	size = 0;
-}
-
-template <class T>
-List<T>::~List() {
-	clear();
-}
-
-template <class T>
-bool List<T>::empty() const {
-	return (head == 0);
-}
-
-template <class T>
-int List<T>::length() const {
-	return size;
-}
-
-template <class T>
-void List<T>::clear() {
-	Link<T> *p, *q;
-
-	p = head;
-	while (p != 0) {
-		q = p->next;
-		delete p;
-		p = q;
+void Sorts<T>::copyArray(std::vector<T> &A, std::vector<T> &B, int low, int high) {
+	for(int i = low; i <= high; i++){
+		A[i] = B[i];
 	}
-	head = 0;
-	size = 0;
 }
 
 template <class T>
-std::string List<T>::toString() const {
-	std::stringstream aux;
-	Link<T> *p;
-
-	p = head;
-	aux << "[";
-	while (p != 0) {
-		aux << p->value;
-		if (p->next != 0) {
-			aux << ", ";
+void Sorts<T>::ordenaBurbuja(std::vector<T> &source) {
+	for(int i = source.size() - 1; i > 0; i--){
+		for(int j = 0; j < i; j++){
+			if(source[j] > source[j+1]){
+				swap(source, j ,j+1);
+			}
 		}
-		p = p->next;
 	}
-	aux << "]";
-	return aux.str();
 }
 
 template <class T>
-void List<T>::addFirst(T val)  {
-	Link<T> *n = new Link(val);
-	n->next = head;
-	head = n;
-	size++;
+void Sorts<T>::ordenaSeleccion(std::vector<T> &source) {
+	int max;
+	for (int i = source.size() - 1; i > 0; i--) {
+		max = 0;
+		for (int j = 1; j <= i; j++) {
+			if (source[j] > source[max]) {
+				max = j;
+			}
+		}
+
+		if (max != i) {
+			swap(source, i, max);
+		}
+	}
 }
 
 
+template <class T>
+void Sorts<T>::mergeArray(std::vector<T> &A, std::vector<T> &B, int low, int mid, int high) {
+	int i = low;
+	int j = mid + 1;
+	int k = low;
 
+	while(i <= mid && j <= high){
+		if(A[i] < A[j]){
+			B[k] = A[i];
+			i++;
+		}
+		else{
+			B[k] = A[j];
+			j++;
+		}
+		k++;
 
+	}
+	if(i > mid){
+		while(j <= high){
+			B[k++] = A[j];
+			j++;
+		}
+	}
+	else{
+		while(i <= mid){
+			B[k++] = A[i];
+			i++;
+		}
+	}
+}
 
 template <class T>
-void List<T>::insertion(T val)  {
-Link<T> *newLink, *p;
+void Sorts<T>::mergeSplit(std::vector<T> &A, std::vector<T> &B, int low, int high) {
+	int mid;
 
-	newLink = new Link<T>(val);
-	if (newLink == 0) {
+	if ( (high - low) < 1 ) {
 		return;
 	}
-
-	if (empty()) {
-		addFirst(val);
-		return;
-	}
-   
-	p = head;
-	while (p->next != 0) {
-		p = p->next;
-	}
-
-	newLink->next = 0;
-	p->next = newLink;
-	size++;
+	mid = (high + low) / 2;
+	mergeSplit(A, B, low, mid);
+	mergeSplit(A, B, mid + 1, high);
+	mergeArray(A, B, low, mid, high);
+	copyArray(A, B, low, high);
 }
 
 template <class T>
-int List<T>::search(T val) const {
-	Link<T> *p;
-	p = head;
-	int count = 0;
-	while (p != 0) {
-		if (p->value == val) {
-			return count;
+void Sorts<T>::ordenaMerge(std::vector<T> &source) {
+	std::vector<T> tmp(source.size());
+	
+		mergeSplit(source, tmp, 0, source.size() - 1);
+
+}
+
+template <class T>
+int Sorts<T>::busqSecuencial(std::vector<T> &source,int num){
+    for(int i = 0; i <= source.size()-1; i++){
+        if(num == source[i]){
+            return i;
+        }
+    }
+
+    return -1;
+}
+
+template <class T>
+int Sorts<T>::busqBinaria(std::vector<T> &source, int num){
+	int mid;
+	int low = 0;
+	int high = source.size() - 1;
+
+	while(low < high){
+		mid = (high + low)/2;
+		if(source[mid] == num){
+			return mid;
 		}
-		p = p->next;
-		count++;
+		else if(source[mid] < num){
+			low = mid + 1;
+		}
+		else if(source[mid] > num){
+			high= mid - 1;
+		}
 	}
 	return -1;
 }
-
-template <class T>
-void List<T>::update(int index, T newVal) {
-   	if (index < 0 || index >= size) {
-   		return;
-   	}
-   	Link<T> *p = head;
-   	for (int i = 0; i < index; i++) {
-   		p = p->next;
-   	}
-   	p->value = newVal;
-   }
-
-template <class T>
-T List<T>::deleteAt(int index) {
-	if (index < 0 || index >= size) {
-	 return -1;
-	}
-
-	Link<T> *p = head;
-	T valor;
-
-	if (index == 0) {
-		head = p->next;
-		valor = p->value;
-		delete p;
-	} 
-	else {
-		for (int i = 0; i < index - 1; i++) {
-			p = p->next;
-		}
-		Link<T> *borrar = p->next;
-		p->next = borrar->next;
-		valor = borrar->value;
-		delete borrar;
-	}
-	size--;
-	return valor;
-}
-
 
 
 #endif
