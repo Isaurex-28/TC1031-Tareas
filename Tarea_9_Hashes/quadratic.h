@@ -70,7 +70,7 @@ long Quadratic<Key, Value>::indexOf(const Key k) const {
 template <class Key, class Value>
 bool Quadratic<Key, Value>::put(Key k, Value v) {
 	if (count >= size) {
-		return -1;
+		return false;
 	}
 
 	unsigned int start = func(k) % size;
