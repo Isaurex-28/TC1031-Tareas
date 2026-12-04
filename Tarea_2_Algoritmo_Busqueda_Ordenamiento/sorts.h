@@ -134,7 +134,7 @@ int Sorts<T>::busqBinaria(std::vector<T> &source, int num){
 	int low = 0;
 	int high = source.size() - 1;
 
-	while(low < high){
+	while(low <= high){
 		mid = (high + low)/2;
 		if(source[mid] == num){
 			return mid;
