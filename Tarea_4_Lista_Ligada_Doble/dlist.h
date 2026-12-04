@@ -181,7 +181,7 @@ void DList<T>::update(int index, T valor) {
     }
     else if (index > mid){
         p = tail;
-        for(int t = size - 1; t != index; t++){
+        for(int t = size - 1; t != index; t--){
             p = p -> previous;
         }
         p -> value = valor;
