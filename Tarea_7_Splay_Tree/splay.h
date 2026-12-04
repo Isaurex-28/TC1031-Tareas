@@ -1,5 +1,3 @@
-
-
 #ifndef SplayTree_H_
 #define SplayTree_H_
 
@@ -110,6 +108,7 @@ Node<T>* Node<T>::succesor() {
 	child->right = 0;
 	return child;
 }
+
 template <class T>
 Node<T>* Node<T>::remove(T val) {
     Node<T> *nodo = 0;
